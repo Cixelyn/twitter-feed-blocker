@@ -74,9 +74,12 @@ body.tfb-home-feed [data-testid="primaryColumn"] [data-testid="toolBar"] {
 }
 
 #tfb-replacement .tfb-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  opacity: 0.7;
+  width: 260px;
+  height: 260px;
+  margin-bottom: 1.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
 }
 
 #tfb-replacement .tfb-title {

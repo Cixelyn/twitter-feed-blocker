@@ -36,8 +36,9 @@
 
     const container = document.createElement("div");
     container.id = REPLACEMENT_ID;
+    const imgURL = chrome.runtime.getURL("aqua.png");
     container.innerHTML =
-      '<div class="tfb-icon">\u{1F333}</div>' +
+      '<img class="tfb-icon" src="' + imgURL + '" alt="" />' +
       '<div class="tfb-title">Nothing to see here</div>' +
       '<div class="tfb-subtitle">' +
       "Go outside, call a friend, read a book. " +
