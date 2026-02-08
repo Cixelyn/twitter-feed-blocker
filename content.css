@@ -33,6 +33,12 @@ body.tfb-home-feed [data-testid="primaryColumn"] [role="tablist"] {
   visibility: hidden !important;
 }
 
+/* ===== Hide Tweet Composer ===== */
+body.tfb-home-feed [data-testid="tweetTextarea_0"],
+body.tfb-home-feed [data-testid="primaryColumn"] [data-testid="toolBar"] {
+  visibility: hidden !important;
+}
+
 /* ===== Hide Trending Sidebar Content ===== */
 body.tfb-home-feed [data-testid="sidebarColumn"] [aria-label="Timeline: Trending now"],
 body.tfb-home-feed [data-testid="sidebarColumn"] [data-testid="trend"],

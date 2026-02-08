@@ -11,6 +11,9 @@
   const REPLACEMENT_ID = "tfb-replacement";
   const BODY_CLASS = "tfb-home-feed";
 
+  /** Active MutationObserver for watching primaryColumn appearance. */
+  var columnObserver = null;
+
   /** Returns true if the current URL is the home feed (/ or /home). */
   function isHomeFeed() {
     const path = location.pathname;
@@ -44,6 +47,36 @@
     if (el) el.remove();
   }
 
+  /** Stops any active column observer. */
+  function stopColumnObserver() {
+    if (columnObserver) {
+      columnObserver.disconnect();
+      columnObserver = null;
+    }
+  }
+
+  /**
+   * Starts a MutationObserver that watches for the primary column to appear
+   * and injects the replacement. Re-created on each navigation to /home
+   * so it works across SPA navigations.
+   */
+  function startColumnObserver() {
+    stopColumnObserver();
+    if (!document.body) return;
+
+    columnObserver = new MutationObserver(function () {
+      if (!isHomeFeed()) return;
+      var primaryColumn = document.querySelector(
+        '[data-testid="primaryColumn"]'
+      );
+      if (primaryColumn && !document.getElementById(REPLACEMENT_ID)) {
+        injectReplacement();
+      }
+    });
+
+    columnObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
   /** Applies the correct state based on current URL. */
   function applyState() {
     if (!document.body) return;
@@ -51,56 +84,33 @@
     if (isHomeFeed()) {
       document.body.classList.add(BODY_CLASS);
       injectReplacement();
+      // Always observe — Twitter may re-render primaryColumn after
+      // our initial injection, removing #tfb-replacement.
+      startColumnObserver();
     } else {
       document.body.classList.remove(BODY_CLASS);
       removeReplacement();
+      stopColumnObserver();
     }
   }
 
-  // === History API patching ===
-  // Wrap pushState/replaceState so we detect SPA navigations.
-  const originalPushState = history.pushState;
-  const originalReplaceState = history.replaceState;
+  // === SPA navigation detection ===
+  // Content scripts run in an isolated world — patching history.pushState
+  // here does NOT intercept calls from Twitter's main-world JS.
+  // Instead, poll location.pathname to reliably detect all navigations.
+  window.addEventListener("popstate", applyState);
 
-  history.pushState = function () {
-    originalPushState.apply(this, arguments);
-    window.dispatchEvent(new Event("locationchange"));
-  };
-
-  history.replaceState = function () {
-    originalReplaceState.apply(this, arguments);
-    window.dispatchEvent(new Event("locationchange"));
-  };
-
-  window.addEventListener("popstate", function () {
-    window.dispatchEvent(new Event("locationchange"));
-  });
-
-  window.addEventListener("locationchange", applyState);
+  var lastPathname = location.pathname;
+  setInterval(function () {
+    if (location.pathname !== lastPathname) {
+      lastPathname = location.pathname;
+      applyState();
+    }
+  }, 300);
 
   // === Wait for <body> to exist (script runs at document_start) ===
   function onBodyReady() {
     applyState();
-
-    // MutationObserver: watch for the primary column to appear
-    // (Twitter loads content asynchronously)
-    const observer = new MutationObserver(function () {
-      if (isHomeFeed()) {
-        const primaryColumn = document.querySelector(
-          '[data-testid="primaryColumn"]'
-        );
-        if (primaryColumn && !document.getElementById(REPLACEMENT_ID)) {
-          injectReplacement();
-        }
-      }
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    // Auto-disconnect after 10 seconds to avoid performance overhead
-    setTimeout(function () {
-      observer.disconnect();
-    }, 10000);
   }
 
   if (document.body) {
