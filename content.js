@@ -47,11 +47,22 @@
     if (el) el.remove();
   }
 
+  /** Tell the background worker to block/unblock video.twimg.com. */
+  var lastBlockingState = null;
+  function setMediaBlocking(enabled) {
+    if (enabled === lastBlockingState) return;
+    lastBlockingState = enabled;
+    chrome.runtime.sendMessage({ type: "tfb-set-blocking", enabled: enabled });
+  }
+
   /** Applies the correct state based on current URL. */
   function applyState() {
+    var home = isHomeFeed();
+    setMediaBlocking(home);
+
     if (!document.body) return;
 
-    if (isHomeFeed()) {
+    if (home) {
       document.body.classList.add(BODY_CLASS);
       injectReplacement();
     } else {
@@ -80,6 +91,9 @@
   });
 
   window.addEventListener("locationchange", applyState);
+
+  // Send blocking state immediately (before body exists)
+  setMediaBlocking(isHomeFeed());
 
   // === Wait for <body> to exist (script runs at document_start) ===
   function onBodyReady() {
