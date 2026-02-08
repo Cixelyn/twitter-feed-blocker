@@ -4,43 +4,64 @@
  * All hiding rules are scoped to body.tfb-home-feed so they only
  * activate on the home page (/ and /home). The class is toggled
  * by content.js on SPA navigation.
+ *
+ * Strategy: use visibility:hidden (not display:none) so Twitter's
+ * virtual list keeps its layout and doesn't enter a re-render loop.
+ * An opaque overlay (#tfb-replacement) is positioned on top to
+ * cover the hidden content.
  */
+
+/* ===== Block scrolling on home feed ===== */
+body.tfb-home-feed {
+  overflow: hidden !important;
+}
+
+/* ===== Primary column: set as positioning context for overlay ===== */
+body.tfb-home-feed [data-testid="primaryColumn"] {
+  position: relative;
+}
 
 /* ===== Hide Home Timeline ===== */
 body.tfb-home-feed [aria-label="Timeline: Your Home Timeline"],
 body.tfb-home-feed [data-testid="primaryColumn"] [aria-label^="Timeline: "],
 body.tfb-home-feed [data-testid="primaryColumn"] section[role="region"] {
-  display: none !important;
+  visibility: hidden !important;
 }
 
 /* ===== Hide Tab Bar (For You / Following) ===== */
 body.tfb-home-feed [data-testid="primaryColumn"] [role="tablist"] {
-  display: none !important;
+  visibility: hidden !important;
 }
 
 /* ===== Hide Trending Sidebar Content ===== */
 body.tfb-home-feed [data-testid="sidebarColumn"] [aria-label="Timeline: Trending now"],
 body.tfb-home-feed [data-testid="sidebarColumn"] [data-testid="trend"],
 body.tfb-home-feed [data-testid="sidebarColumn"] section[aria-labelledby] {
-  display: none !important;
+  visibility: hidden !important;
 }
 
 /* ===== Defensive: Never hide sidebar navigation ===== */
 body.tfb-home-feed [data-testid="sidebarColumn"] nav {
-  display: revert !important;
+  visibility: visible !important;
 }
 
-/* ===== Replacement Message ===== */
+/* ===== Replacement Message (fixed overlay) ===== */
 #tfb-replacement {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
   padding: 2rem;
   text-align: center;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: #536471;
+  background-color: #ffffff;
 }
 
 #tfb-replacement .tfb-icon {
@@ -62,33 +83,36 @@ body.tfb-home-feed [data-testid="sidebarColumn"] nav {
   max-width: 28rem;
 }
 
-#tfb-replacement .tfb-nav-hints {
-  margin-top: 1.5rem;
-  font-size: 0.875rem;
-  color: #71767b;
-}
-
 /* ===== Dark Mode (prefers-color-scheme) ===== */
 @media (prefers-color-scheme: dark) {
+  #tfb-replacement {
+    background-color: #000000;
+  }
+
   #tfb-replacement .tfb-title {
     color: #e7e9ea;
   }
 
-  #tfb-replacement .tfb-subtitle,
-  #tfb-replacement .tfb-nav-hints {
+  #tfb-replacement .tfb-subtitle {
     color: #71767b;
   }
 }
 
 /* ===== Dark Mode (Twitter inline bg detection) ===== */
+body[style*="background-color: rgb(0, 0, 0)"] #tfb-replacement {
+  background-color: rgb(0, 0, 0);
+}
+
+body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement {
+  background-color: rgb(21, 32, 43);
+}
+
 body[style*="background-color: rgb(0, 0, 0)"] #tfb-replacement .tfb-title,
 body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement .tfb-title {
   color: #e7e9ea;
 }
 
 body[style*="background-color: rgb(0, 0, 0)"] #tfb-replacement .tfb-subtitle,
-body[style*="background-color: rgb(0, 0, 0)"] #tfb-replacement .tfb-nav-hints,
-body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement .tfb-subtitle,
-body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement .tfb-nav-hints {
+body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement .tfb-subtitle {
   color: #71767b;
 }

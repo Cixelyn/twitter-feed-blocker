@@ -28,14 +28,11 @@
     const container = document.createElement("div");
     container.id = REPLACEMENT_ID;
     container.innerHTML =
-      '<div class="tfb-icon">\u{1F6E1}\uFE0F</div>' +
-      '<div class="tfb-title">Feed hidden</div>' +
+      '<div class="tfb-icon">\u{1F333}</div>' +
+      '<div class="tfb-title">Nothing to see here</div>' +
       '<div class="tfb-subtitle">' +
-      "Your home timeline is hidden by Twitter/X Feed Blocker. " +
-      "Use the sidebar to navigate to Messages, Notifications, Search, or Profiles." +
-      "</div>" +
-      '<div class="tfb-nav-hints">' +
-      "To disable, visit chrome://extensions and toggle this extension off." +
+      "Go outside, call a friend, read a book. " +
+      "Your future self will thank you." +
       "</div>";
 
     primaryColumn.prepend(container);
@@ -47,22 +44,11 @@
     if (el) el.remove();
   }
 
-  /** Tell the background worker to block/unblock video.twimg.com. */
-  var lastBlockingState = null;
-  function setMediaBlocking(enabled) {
-    if (enabled === lastBlockingState) return;
-    lastBlockingState = enabled;
-    chrome.runtime.sendMessage({ type: "tfb-set-blocking", enabled: enabled });
-  }
-
   /** Applies the correct state based on current URL. */
   function applyState() {
-    var home = isHomeFeed();
-    setMediaBlocking(home);
-
     if (!document.body) return;
 
-    if (home) {
+    if (isHomeFeed()) {
       document.body.classList.add(BODY_CLASS);
       injectReplacement();
     } else {
@@ -91,9 +77,6 @@
   });
 
   window.addEventListener("locationchange", applyState);
-
-  // Send blocking state immediately (before body exists)
-  setMediaBlocking(isHomeFeed());
 
   // === Wait for <body> to exist (script runs at document_start) ===
   function onBodyReady() {
