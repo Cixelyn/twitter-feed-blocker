@@ -39,15 +39,18 @@ body.tfb-home-feed [data-testid="primaryColumn"] [data-testid="toolBar"] {
   visibility: hidden !important;
 }
 
-/* ===== Hide Trending Sidebar Content ===== */
-body.tfb-home-feed [data-testid="sidebarColumn"] [aria-label="Timeline: Trending now"],
-body.tfb-home-feed [data-testid="sidebarColumn"] [data-testid="trend"],
-body.tfb-home-feed [data-testid="sidebarColumn"] section[aria-labelledby] {
+/* ===== Hide Trending / Who to Follow Sidebar (all pages) ===== */
+[data-testid="sidebarColumn"] [aria-label="Timeline: Trending now"],
+[data-testid="sidebarColumn"] [data-testid="trend"],
+[data-testid="sidebarColumn"] [aria-label="Who to follow"],
+[data-testid="sidebarColumn"] [data-testid="UserCell"],
+[data-testid="sidebarColumn"] aside,
+[data-testid="sidebarColumn"] section[aria-labelledby] {
   visibility: hidden !important;
 }
 
 /* ===== Defensive: Never hide sidebar navigation ===== */
-body.tfb-home-feed [data-testid="sidebarColumn"] nav {
+[data-testid="sidebarColumn"] nav {
   visibility: visible !important;
 }
 

@@ -14,10 +14,16 @@
   /** Active MutationObserver for watching primaryColumn appearance. */
   var columnObserver = null;
 
-  /** Returns true if the current URL is the home feed (/ or /home). */
-  function isHomeFeed() {
+  /** Returns true if the current URL is a page we fully blank out. */
+  function isBlockedPage() {
     const path = location.pathname;
-    return path === "/" || path === "/home";
+    return (
+      path === "/" ||
+      path === "/home" ||
+      path.startsWith("/explore") ||
+      path.startsWith("/compose/") ||
+      path.endsWith("/communities/explore")
+    );
   }
 
   /** Injects the replacement message into the primary column. */
@@ -65,7 +71,7 @@
     if (!document.body) return;
 
     columnObserver = new MutationObserver(function () {
-      if (!isHomeFeed()) return;
+      if (!isBlockedPage()) return;
       var primaryColumn = document.querySelector(
         '[data-testid="primaryColumn"]'
       );
@@ -81,7 +87,7 @@
   function applyState() {
     if (!document.body) return;
 
-    if (isHomeFeed()) {
+    if (isBlockedPage()) {
       document.body.classList.add(BODY_CLASS);
       injectReplacement();
       // Always observe — Twitter may re-render primaryColumn after
@@ -106,7 +112,7 @@
       lastPathname = location.pathname;
       applyState();
     }
-  }, 300);
+  }, 50);
 
   // === Wait for <body> to exist (script runs at document_start) ===
   function onBodyReady() {
