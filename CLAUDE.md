@@ -1,6 +1,6 @@
-# Feed Blocker — Twitter/X, LinkedIn & Reddit
+# Feed Blocker — Twitter/X, LinkedIn, Reddit & YouTube
 
-Chrome extension that hides the Twitter/X, LinkedIn, and Reddit feeds to help the user avoid doomscrolling.
+Chrome extension that hides the Twitter/X, LinkedIn, Reddit, and YouTube feeds to help the user avoid doomscrolling.
 
 ## Architecture
 
@@ -16,6 +16,8 @@ sites/
   linkedin.css       — LinkedIn overlay offset + sidebar
   reddit.js          — Reddit config + blocked-page rules
   reddit.css         — Reddit hiding rules
+  youtube.js         — YouTube config + sidebar class management
+  youtube.css        — YouTube hiding rules + dark mode
 aqua.png             — character image displayed on the overlay
 manifest.json        — one content_scripts entry per site
 ```
@@ -107,6 +109,44 @@ main#workspace > div > div (3 children)
 - No MutationObserver needed — overlay is on body, not a re-rendered container
 - Core.js polling handles SPA nav on new Reddit; old Reddit does full page reloads
 
+## YouTube — Blocked pages (full overlay)
+
+- `/` — Homepage feed
+- `/shorts` and `/shorts/*` — Shorts feed and individual Shorts
+
+**Allowed (not blocked):**
+- `/watch?v=*` — Individual videos (Up Next sidebar hidden)
+- `/feed/subscriptions` — Subscriptions
+- `/@channel` — Channel pages
+- `/results?search_query=*` — Search results
+- Everything else
+
+## YouTube — Watch page sidebar hiding
+
+On `/watch` pages, `onUnblock()` adds `tfb-yt-hide-sidebar` to body. This hides:
+- `#secondary` — Up Next recommendations sidebar
+- `ytd-watch-next-secondary-results-renderer` — secondary results
+- `.ytp-endscreen-content` / `.ytp-ce-element` — endscreen recommendation cards (`display: none` safe here, not virtualized)
+
+`onBlock()` removes the sidebar class so it doesn't interfere with the overlay.
+
+## YouTube — DOM structure
+
+- `ytd-app` — root app element, used as `containerSelector` for MutationObserver
+- `ytd-browse` — homepage/subscriptions feed content
+- `ytd-shorts` — Shorts player
+- `#secondary` — watch page sidebar (Up Next)
+- YouTube masthead has `z-index: 2020` — overlay at `z-index: 10` (from core.css) naturally sits below it, so nav stays clickable
+- Overlay `top` set to `var(--ytd-masthead-height, 56px)` to push below masthead
+
+## YouTube — Shorts shelf hiding (global)
+
+`ytd-rich-shelf-renderer[is-shorts]` and `ytd-reel-shelf-renderer` are hidden with `display: none` on all pages. These are not virtualized, so `display: none` is safe.
+
+## YouTube — Dark mode
+
+YouTube uses `html[dark]` attribute. CSS matches this to set overlay background to `#0f0f0f` with light text colors.
+
 ## How the hiding works
 
 **Use `visibility: hidden`, not `display: none`.** This is critical. Twitter uses a virtual list for the timeline — `display: none` causes an infinite re-render loop and crashes the browser. `visibility: hidden` keeps elements in layout flow so the virtual list stays stable.
@@ -128,11 +168,11 @@ CSS handles three Twitter themes via `body[style*="background-color: ..."]` sele
 - Dim: `rgb(21, 32, 43)`
 - Dark: `rgb(0, 0, 0)`
 
-Also respects `prefers-color-scheme: dark` as a fallback. LinkedIn uses `prefers-color-scheme` which is already handled.
+Also respects `prefers-color-scheme: dark` as a fallback. LinkedIn uses `prefers-color-scheme` which is already handled. YouTube uses `html[dark]` attribute (see YouTube dark mode section above).
 
 ## SPA navigation detection
 
-`core.js` listens to `popstate` for browser back/forward and polls `location.pathname` every 50ms to catch main-world `pushState`/`replaceState` calls (which can't be intercepted from the content script's isolated world). This works for both Twitter and LinkedIn SPAs. A `MutationObserver` optionally watches for the feed container to appear or be re-rendered, re-injecting the overlay as needed (enabled per site via `useMutationObserver` config).
+`core.js` listens to `popstate` for browser back/forward and polls `location.pathname` every 50ms to catch main-world `pushState`/`replaceState` calls (which can't be intercepted from the content script's isolated world). This works for Twitter, LinkedIn, YouTube, and Reddit (new) SPAs. A `MutationObserver` optionally watches for the feed container to appear or be re-rendered, re-injecting the overlay as needed (enabled per site via `useMutationObserver` config). YouTube uses pathname polling (same-pathname watch page transitions like `/watch?v=a` → `/watch?v=b` don't change blocking state, so pathname-only polling is sufficient).
 
 ## Testing
 
@@ -157,6 +197,17 @@ Manual only. Load unpacked at `chrome://extensions`.
 7. Click between feed and other LinkedIn pages — state toggles correctly
 8. No console errors, no infinite loops
 
+**YouTube** — visit `youtube.com`:
+1. Homepage shows overlay, no flash of recommendations, masthead + nav clickable
+2. `/shorts/[id]` shows overlay
+3. `/watch?v=[id]` plays video, Up Next sidebar hidden
+4. Click YouTube logo from video — overlay appears
+5. Browser back/forward — state toggles correctly
+6. Subscriptions, search, channels, library — all work normally
+7. Shorts carousels hidden on search/subscription pages
+8. Toggle YouTube dark mode — overlay matches `#0f0f0f` background
+9. No console errors, no infinite loops
+
 **Reddit** — visit `www.reddit.com/`:
 1. Feed should be hidden with overlay message
 2. Scrolling should be blocked
@@ -167,5 +218,5 @@ Manual only. Load unpacked at `chrome://extensions`.
 7. SPA navigation between blocked and allowed pages toggles correctly (new Reddit)
 8. Visit `old.reddit.com/` — overlay blocks the feed
 9. Visit `old.reddit.com/r/programming/` — normal subreddit, no overlay
-10. Twitter and LinkedIn still work unchanged
+10. Twitter, LinkedIn, and YouTube still work unchanged
 11. No console errors, no infinite loops

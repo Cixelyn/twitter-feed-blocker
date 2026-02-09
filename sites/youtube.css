@@ -1,0 +1,39 @@
+/*
+ * Feed Blocker — YouTube site styles
+ *
+ * Scoped to body.tfb-yt-blocked (toggled by JS on blocked pages).
+ * Overlay lives on document.body — we never touch the feed DOM.
+ */
+
+/* ===== Blocked pages: block scroll, hide content ===== */
+body.tfb-yt-blocked { overflow: hidden !important; }
+body.tfb-yt-blocked ytd-browse { visibility: hidden !important; }
+body.tfb-yt-blocked ytd-shorts { visibility: hidden !important; }
+
+/* ===== Push overlay below YouTube masthead ===== */
+body.tfb-yt-blocked #tfb-replacement {
+  top: var(--ytd-masthead-height, 56px);
+}
+
+/* ===== Watch pages: hide Up Next sidebar ===== */
+body.tfb-yt-hide-sidebar #secondary,
+body.tfb-yt-hide-sidebar ytd-watch-next-secondary-results-renderer {
+  visibility: hidden !important;
+}
+
+/* ===== Watch pages: hide endscreen recommendations ===== */
+body.tfb-yt-hide-sidebar .ytp-endscreen-content,
+body.tfb-yt-hide-sidebar .ytp-ce-element {
+  display: none !important;
+}
+
+/* ===== Global: hide Shorts shelves on all YouTube pages ===== */
+ytd-rich-shelf-renderer[is-shorts],
+ytd-reel-shelf-renderer {
+  display: none !important;
+}
+
+/* ===== YouTube dark mode (html[dark] attribute) ===== */
+html[dark] #tfb-replacement { background-color: #0f0f0f; }
+html[dark] #tfb-replacement .tfb-title { color: #f1f1f1; }
+html[dark] #tfb-replacement .tfb-subtitle { color: #aaaaaa; }

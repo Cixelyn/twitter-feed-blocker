@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Feed Blocker — Twitter/X, LinkedIn & Reddit",
-  "version": "1.1.0",
-  "description": "Hides the Twitter/X, LinkedIn, and Reddit feeds while preserving access to DMs, notifications, profiles, and all navigation.",
+  "name": "Feed Blocker — Twitter/X, LinkedIn, Reddit & YouTube",
+  "version": "1.2.0",
+  "description": "Hides the Twitter/X, LinkedIn, Reddit, and YouTube feeds while preserving access to DMs, notifications, profiles, and all navigation.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -18,7 +18,10 @@
         "https://mobile.x.com/*",
         "https://www.linkedin.com/*",
         "https://www.reddit.com/*",
-        "https://old.reddit.com/*"
+        "https://old.reddit.com/*",
+        "https://www.youtube.com/*",
+        "https://youtube.com/*",
+        "https://m.youtube.com/*"
       ]
     }
   ],
@@ -49,6 +52,16 @@
       ],
       "css": ["core.css", "sites/reddit.css"],
       "js": ["core.js", "sites/reddit.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "css": ["core.css", "sites/youtube.css"],
+      "js": ["core.js", "sites/youtube.js"],
       "run_at": "document_start"
     }
   ]
