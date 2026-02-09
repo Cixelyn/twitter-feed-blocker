@@ -1,14 +1,13 @@
 /*
- * Twitter/X Feed Blocker — Content Styles
+ * Feed Blocker — Content Styles (Twitter/X & LinkedIn)
  *
- * All hiding rules are scoped to body.tfb-home-feed so they only
- * activate on the home page (/ and /home). The class is toggled
- * by content.js on SPA navigation.
+ * Twitter rules are scoped to body.tfb-home-feed.
+ * LinkedIn rules are scoped to body.tfb-linkedin-feed.
+ * Classes are toggled by content.js on SPA navigation.
  *
- * Strategy: use visibility:hidden (not display:none) so Twitter's
- * virtual list keeps its layout and doesn't enter a re-render loop.
- * An opaque overlay (#tfb-replacement) is positioned on top to
- * cover the hidden content.
+ * Strategy: use visibility:hidden (not display:none) so virtual
+ * lists keep their layout and don't enter re-render loops.
+ * An opaque overlay (#tfb-replacement) covers hidden content.
  */
 
 /* ===== Block scrolling on home feed ===== */
@@ -127,4 +126,24 @@ body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement .tfb-title {
 body[style*="background-color: rgb(0, 0, 0)"] #tfb-replacement .tfb-subtitle,
 body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement .tfb-subtitle {
   color: #71767b;
+}
+
+/* ================================================================
+   LinkedIn — Feed Blocking (scoped to body.tfb-linkedin-feed)
+   ================================================================ */
+
+/* ===== Block scrolling on LinkedIn feed ===== */
+body.tfb-linkedin-feed {
+  overflow: hidden !important;
+}
+
+/* ===== Push overlay below LinkedIn top nav (52px) ===== */
+/* Overlay lives on document.body — we never touch the feed DOM. */
+body.tfb-linkedin-feed #tfb-replacement {
+  top: 52px;
+}
+
+/* ===== Hide LinkedIn right sidebar (tagged by JS) ===== */
+body.tfb-linkedin-feed [data-tfb-sidebar] {
+  visibility: hidden !important;
 }
