@@ -1,13 +1,11 @@
 /*
- * Feed Blocker — Content Styles (Twitter/X & LinkedIn)
+ * Feed Blocker — Twitter/X site styles
  *
- * Twitter rules are scoped to body.tfb-home-feed.
- * LinkedIn rules are scoped to body.tfb-linkedin-feed.
- * Classes are toggled by content.js on SPA navigation.
+ * Scoped to body.tfb-home-feed (toggled by JS on blocked pages).
+ * Sidebar hiding is global across all Twitter pages.
  *
  * Strategy: use visibility:hidden (not display:none) so virtual
  * lists keep their layout and don't enter re-render loops.
- * An opaque overlay (#tfb-replacement) covers hidden content.
  */
 
 /* ===== Block scrolling on home feed ===== */
@@ -53,62 +51,6 @@ body.tfb-home-feed [data-testid="primaryColumn"] [data-testid="toolBar"] {
   visibility: visible !important;
 }
 
-/* ===== Replacement Message (fixed overlay) ===== */
-#tfb-replacement {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  text-align: center;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #536471;
-  background-color: #ffffff;
-}
-
-#tfb-replacement .tfb-icon {
-  width: 260px;
-  height: 260px;
-  margin-bottom: 1.5rem;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-}
-
-#tfb-replacement .tfb-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-  color: #0f1419;
-}
-
-#tfb-replacement .tfb-subtitle {
-  font-size: 1rem;
-  line-height: 1.5;
-  max-width: 28rem;
-}
-
-/* ===== Dark Mode (prefers-color-scheme) ===== */
-@media (prefers-color-scheme: dark) {
-  #tfb-replacement {
-    background-color: #000000;
-  }
-
-  #tfb-replacement .tfb-title {
-    color: #e7e9ea;
-  }
-
-  #tfb-replacement .tfb-subtitle {
-    color: #71767b;
-  }
-}
-
 /* ===== Dark Mode (Twitter inline bg detection) ===== */
 body[style*="background-color: rgb(0, 0, 0)"] #tfb-replacement {
   background-color: rgb(0, 0, 0);
@@ -126,24 +68,4 @@ body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement .tfb-title {
 body[style*="background-color: rgb(0, 0, 0)"] #tfb-replacement .tfb-subtitle,
 body[style*="background-color: rgb(21, 32, 43)"] #tfb-replacement .tfb-subtitle {
   color: #71767b;
-}
-
-/* ================================================================
-   LinkedIn — Feed Blocking (scoped to body.tfb-linkedin-feed)
-   ================================================================ */
-
-/* ===== Block scrolling on LinkedIn feed ===== */
-body.tfb-linkedin-feed {
-  overflow: hidden !important;
-}
-
-/* ===== Push overlay below LinkedIn top nav (52px) ===== */
-/* Overlay lives on document.body — we never touch the feed DOM. */
-body.tfb-linkedin-feed #tfb-replacement {
-  top: 52px;
-}
-
-/* ===== Hide LinkedIn right sidebar (tagged by JS) ===== */
-body.tfb-linkedin-feed [data-tfb-sidebar] {
-  visibility: hidden !important;
 }

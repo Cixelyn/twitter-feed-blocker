@@ -1,0 +1,21 @@
+/*
+ * Feed Blocker — LinkedIn site styles
+ *
+ * Scoped to body.tfb-linkedin-feed (toggled by JS on blocked pages).
+ * Overlay lives on document.body — we never touch the feed DOM.
+ */
+
+/* ===== Block scrolling on LinkedIn feed ===== */
+body.tfb-linkedin-feed {
+  overflow: hidden !important;
+}
+
+/* ===== Push overlay below LinkedIn top nav (52px) ===== */
+body.tfb-linkedin-feed #tfb-replacement {
+  top: 52px;
+}
+
+/* ===== Hide LinkedIn right sidebar (tagged by JS) ===== */
+body.tfb-linkedin-feed [data-tfb-sidebar] {
+  visibility: hidden !important;
+}

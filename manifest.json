@@ -26,11 +26,18 @@
         "https://twitter.com/*",
         "https://x.com/*",
         "https://mobile.twitter.com/*",
-        "https://mobile.x.com/*",
+        "https://mobile.x.com/*"
+      ],
+      "css": ["core.css", "sites/twitter.css"],
+      "js": ["core.js", "sites/twitter.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
         "https://www.linkedin.com/*"
       ],
-      "css": ["content.css"],
-      "js": ["content.js"],
+      "css": ["core.css", "sites/linkedin.css"],
+      "js": ["core.js", "sites/linkedin.js"],
       "run_at": "document_start"
     }
   ]

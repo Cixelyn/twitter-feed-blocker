@@ -4,12 +4,46 @@ Chrome extension that hides the Twitter/X and LinkedIn feeds to help the user av
 
 ## Architecture
 
-Four files, no build step:
+Modular per-site design, no build step:
 
-- **`manifest.json`** — MV3 manifest. Content scripts only (CSS + JS), no background worker, no extra permissions. Declares `aqua.png` as a web-accessible resource. Runs on Twitter/X and LinkedIn.
-- **`content.css`** — All visual hiding. Twitter rules scoped to `body.tfb-home-feed`; LinkedIn rules scoped to `body.tfb-linkedin-feed`. Twitter sidebar hiding (trending, who to follow) is global across all Twitter pages.
-- **`content.js`** — Detects site via `location.hostname`, toggles appropriate body class on SPA navigation. Injects `#tfb-replacement` overlay into `[data-testid="primaryColumn"]` (Twitter) or `[data-testid="mainFeed"]` (LinkedIn).
-- **`aqua.png`** — Character image displayed on the overlay instead of generic emoji.
+```
+core.js              — shared SPA detection, overlay, register() API
+core.css             — overlay styles, dark mode
+sites/
+  twitter.js         — Twitter config + blocked-page rules
+  twitter.css        — Twitter hiding rules + sidebar
+  linkedin.js        — LinkedIn config + sidebar tagging
+  linkedin.css       — LinkedIn overlay offset + sidebar
+aqua.png             — character image displayed on the overlay
+manifest.json        — one content_scripts entry per site
+```
+
+**Shared core** (`core.js` + `core.css`) handles:
+- SPA navigation detection (popstate + pathname polling every 50ms)
+- Body class management
+- Overlay creation (Aqua image + message) and injection/removal
+- Optional MutationObserver for container re-renders
+- `window.__tfb.register(config)` API
+
+**Site modules** (`sites/<site>.js` + `sites/<site>.css`) provide a config object:
+- `bodyClass` — class toggled on `<body>`
+- `isBlocked(path)` — return true to block this path
+- `getOverlayParent()` — return element to prepend overlay into, or null for document.body
+- `useMutationObserver` — watch DOM for container re-renders
+- `containerSelector` — selector for observer target (if useMutationObserver)
+- `onBlock()` / `onUnblock()` — optional site-specific hooks
+
+MV3 manifest declares separate `content_scripts` entries per site. Each site loads only `core.js` + its own site file — no other site's code runs.
+
+## Adding a new site
+
+1. Create `sites/<site>.js` with `window.__tfb.register({...})`
+2. Create `sites/<site>.css` with body class-scoped rules
+3. Add a `content_scripts` entry in `manifest.json`
+4. Add domain to `web_accessible_resources` matches
+5. Document in this file
+
+No changes to core or other site files.
 
 ## Twitter/X — Blocked pages (full overlay)
 
@@ -73,7 +107,7 @@ Also respects `prefers-color-scheme: dark` as a fallback. LinkedIn uses `prefers
 
 ## SPA navigation detection
 
-`content.js` listens to `popstate` for browser back/forward and polls `location.pathname` every 50ms to catch main-world `pushState`/`replaceState` calls (which can't be intercepted from the content script's isolated world). This works for both Twitter and LinkedIn SPAs. A `MutationObserver` watches for the feed container to appear or be re-rendered, re-injecting the overlay as needed.
+`core.js` listens to `popstate` for browser back/forward and polls `location.pathname` every 50ms to catch main-world `pushState`/`replaceState` calls (which can't be intercepted from the content script's isolated world). This works for both Twitter and LinkedIn SPAs. A `MutationObserver` optionally watches for the feed container to appear or be re-rendered, re-injecting the overlay as needed (enabled per site via `useMutationObserver` config).
 
 ## Testing
 
