@@ -1,0 +1,47 @@
+/*
+ * Feed Blocker — Reddit site styles
+ *
+ * Scoped to body.tfb-reddit-blocked (toggled by JS on blocked pages).
+ * Overlay lives on document.body — we never touch the feed DOM.
+ * Header, sidebar, and nav stay above the overlay so mail/modmail/etc. remain accessible.
+ */
+
+/* ===== Block scrolling ===== */
+body.tfb-reddit-blocked { overflow: hidden !important; }
+
+/* ===== Overlay z-index ===== */
+body.tfb-reddit-blocked #tfb-replacement { z-index: 100; }
+
+/* ===== Hide feed: new Reddit (www.reddit.com) ===== */
+body.tfb-reddit-blocked shreddit-feed { visibility: hidden !important; }
+
+/* ===== Hide feed: old Reddit (old.reddit.com) ===== */
+body.tfb-reddit-blocked #siteTable,
+body.tfb-reddit-blocked .content[role="main"] .linklisting { visibility: hidden !important; }
+
+/* ===== Keep navigation above overlay ===== */
+
+/* Old Reddit: header (has position:relative z-index:99 by default) */
+body.tfb-reddit-blocked #header { z-index: 101 !important; }
+
+/* Old Reddit: sidebar */
+body.tfb-reddit-blocked .side {
+  position: relative;
+  z-index: 101 !important;
+}
+
+/* New Reddit: header */
+body.tfb-reddit-blocked reddit-header-large,
+body.tfb-reddit-blocked reddit-header-action-items,
+body.tfb-reddit-blocked shreddit-app > header {
+  position: relative;
+  z-index: 101 !important;
+}
+
+/* New Reddit: left sidebar nav */
+body.tfb-reddit-blocked #left-sidebar-container,
+body.tfb-reddit-blocked reddit-sidebar-nav,
+body.tfb-reddit-blocked shreddit-app > nav {
+  position: relative;
+  z-index: 101 !important;
+}

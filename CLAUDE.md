@@ -1,6 +1,6 @@
-# Feed Blocker — Twitter/X & LinkedIn
+# Feed Blocker — Twitter/X, LinkedIn & Reddit
 
-Chrome extension that hides the Twitter/X and LinkedIn feeds to help the user avoid doomscrolling.
+Chrome extension that hides the Twitter/X, LinkedIn, and Reddit feeds to help the user avoid doomscrolling.
 
 ## Architecture
 
@@ -14,6 +14,8 @@ sites/
   twitter.css        — Twitter hiding rules + sidebar
   linkedin.js        — LinkedIn config + sidebar tagging
   linkedin.css       — LinkedIn overlay offset + sidebar
+  reddit.js          — Reddit config + blocked-page rules
+  reddit.css         — Reddit hiding rules
 aqua.png             — character image displayed on the overlay
 manifest.json        — one content_scripts entry per site
 ```
@@ -82,6 +84,29 @@ main#workspace > div > div (3 children)
 - No `<aside>` elements exist on LinkedIn
 - Messaging panel lives outside `main#workspace`, unaffected by blocking
 
+## Reddit — Blocked pages (full overlay)
+
+- `/` and `/home` — Homepage feed
+- `/hot`, `/new`, `/rising` — Homepage sort variants
+- `/r/all` and `/r/all/*` — r/all aggregate feed
+- `/r/popular` and `/r/popular/*` — r/popular aggregate feed
+
+**Allowed (not blocked):**
+- `/r/{subreddit}` — Specific subreddits
+- `/r/*/comments/*` — Individual posts
+- `/user/*` — User profiles
+- Everything else
+
+## Reddit — DOM structure
+
+- **new Reddit (www.reddit.com):** React SPA, `<shreddit-app>`, feed in `<shreddit-feed>`. Header is `<reddit-header-large>`. Left sidebar nav for communities/moderation.
+- **old Reddit (old.reddit.com):** Server-rendered, feed in `#siteTable` / `.linklisting`. `#header` (position:relative, z-index:99) contains mail/modmail links. `.side` sidebar is a direct child of body.
+- Overlay appended to `document.body` at z-index 100
+- Header and sidebar are raised to z-index 101 so mail, modmail, nav links, and sidebar remain accessible above the overlay
+- No `overflow: hidden` on body — unlike Twitter/LinkedIn, scrolling is not blocked so all nav/sidebar content is reachable
+- No MutationObserver needed — overlay is on body, not a re-rendered container
+- Core.js polling handles SPA nav on new Reddit; old Reddit does full page reloads
+
 ## How the hiding works
 
 **Use `visibility: hidden`, not `display: none`.** This is critical. Twitter uses a virtual list for the timeline — `display: none` causes an infinite re-render loop and crashes the browser. `visibility: hidden` keeps elements in layout flow so the virtual list stays stable.
@@ -131,3 +156,16 @@ Manual only. Load unpacked at `chrome://extensions`.
 6. Messaging overlay (bottom-right chat) should work on all pages
 7. Click between feed and other LinkedIn pages — state toggles correctly
 8. No console errors, no infinite loops
+
+**Reddit** — visit `www.reddit.com/`:
+1. Feed should be hidden with overlay message
+2. Scrolling should be blocked
+3. Visit `/r/all/` and `/r/popular/` — both fully blocked with overlay
+4. Visit `/r/programming/` — normal subreddit, no overlay
+5. Visit `/r/programming/comments/...` — normal post, no overlay
+6. Visit `/user/someone/` — profile shows normally
+7. SPA navigation between blocked and allowed pages toggles correctly (new Reddit)
+8. Visit `old.reddit.com/` — overlay blocks the feed
+9. Visit `old.reddit.com/r/programming/` — normal subreddit, no overlay
+10. Twitter and LinkedIn still work unchanged
+11. No console errors, no infinite loops
